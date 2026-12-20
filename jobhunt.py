@@ -244,13 +244,13 @@ def fetch_wprw_feed(url: str) -> list:
     return feed.entries
 
 
-def get_wprw_entries():
-    response = requests.get(WPRW_FEED_URL, timeout=20)
-    response.raise_for_status()
-    feed = feedparser.parse(response.content)
-    if feed.bozo and not feed.entries:
-        raise ValueError(f"Feed error: {feed.bozo_exception}")
-    return feed.entries
+def get_wprw_entries() -> list:
+    entries = fetch_wprw_feed(WPRW_FEED_URL)
+    for entry in fetch_wprw_feed(WPRW_PM_FEED_URL):
+        if "project" in entry.title.lower():
+            entries.append(entry)
+    # A job can be in both feeds, so keep one copy of each ID
+    return list({entry.id: entry for entry in entries}.values())
 
 
 def check_wpremotework_jobs():
