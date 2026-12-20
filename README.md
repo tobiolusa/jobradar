@@ -4,7 +4,7 @@ A lightweight Python bot that monitors job listing feeds and instantly sends new
 
 ## Features
 
-- Monitors RSS/Atom job feeds (WordPress Jobs, and more)
+- Monitors RSS/Atom job feeds (WordPress Jobs, WP Remote Work, and more)
 - Sends instant Telegram notifications for new listings
 - Tracks state between runs — no duplicate alerts
 - Resilient to network errors and malformed feeds
