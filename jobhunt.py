@@ -17,6 +17,15 @@ SOCIALDATA_API_KEY = os.environ.get("SOCIALDATA_API_KEY", "")
 FEED_URL = "https://jobs.wordpress.net/feed/"
 STATE_FILE = "last_seen_job.json"
 
+# ── WP Remote Work RSS config ───────────────────────────────────
+# One feed covering only the developer categories
+WPRW_FEED_URL = (
+    "https://wpremotework.com/remote-jobs/category/"
+    "wordpress-developer,front-end-programming,"
+    "back-end-programming,full-stack-programming/feed/"
+)
+WPRW_STATE_FILE = "last_seen_wpremotework.json"
+
 # ── SocialData/Twitter config ───────────────────────────────────
 X_STATE_FILE = "last_seen_tweet.json"
 
