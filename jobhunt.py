@@ -453,6 +453,11 @@ if __name__ == "__main__":
             print(f"WordPress feed error: {e}")
 
         try:
+            check_wpremotework_jobs()
+        except Exception as e:
+            print(f"WP Remote Work feed error: {e}")
+
+        try:
             check_new_tweets()
         except Exception as e:
             print(f"Twitter search error: {e}")
