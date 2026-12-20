@@ -235,6 +235,15 @@ def save_wprw_seen_ids(seen_ids: list):
         json.dump({"seen_ids": seen_ids[-500:]}, f)
 
 
+def fetch_wprw_feed(url: str) -> list:
+    response = requests.get(url, timeout=20)
+    response.raise_for_status()
+    feed = feedparser.parse(response.content)
+    if feed.bozo and not feed.entries:
+        raise ValueError(f"Feed error: {feed.bozo_exception}")
+    return feed.entries
+
+
 def get_wprw_entries():
     response = requests.get(WPRW_FEED_URL, timeout=20)
     response.raise_for_status()
