@@ -24,6 +24,9 @@ WPRW_FEED_URL = (
     "wordpress-developer,front-end-programming,"
     "back-end-programming,full-stack-programming/feed/"
 )
+# Project manager jobs are filed under "product" with other roles,
+# so these are also filtered by title
+WPRW_PM_FEED_URL = "https://wpremotework.com/remote-jobs/category/product/feed/"
 WPRW_STATE_FILE = "last_seen_wpremotework.json"
 
 # ── SocialData/Twitter config ───────────────────────────────────
