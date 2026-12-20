@@ -241,6 +241,51 @@ def get_wprw_entries():
     return feed.entries
 
 
+def check_wpremotework_jobs():
+    entries = get_wprw_entries()
+
+    if not entries:
+        print("No jobs found in WP Remote Work feed.")
+        return
+
+    seen_ids = load_wprw_seen_ids()
+
+    if seen_ids is None:
+        save_wprw_seen_ids([entry.id for entry in reversed(entries)])
+        print("First run: WP Remote Work baseline saved.")
+        return
+
+    # The site re-dates old jobs, so compare IDs instead of feed position
+    new_entries = [entry for entry in entries if entry.id not in seen_ids]
+
+    if not new_entries:
+        print("No new WP Remote Work jobs.")
+        return
+
+    for entry in reversed(new_entries):
+        tags = entry.get("tags") or []
+        category = tags[0].term if tags else "Development"
+
+        message = (
+            f"🆕 New WP Remote Work Job\n\n"
+            f"Title: {entry.title}\n"
+            f"Company: {entry.get('author', 'Unknown')}\n"
+            f"Category: {category}\n"
+            f"Date: {entry.get('published', 'No date')}\n"
+            f"Link: {entry.link}"
+        )
+
+        try:
+            send_telegram_message(message)
+        except Exception as e:
+            print(f"Failed to send '{entry.title}': {e}")
+            return
+
+        print(f"Sent: {entry.title}")
+        seen_ids.append(entry.id)
+        save_wprw_seen_ids(seen_ids)
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
