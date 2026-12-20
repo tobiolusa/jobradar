@@ -437,7 +437,7 @@ if __name__ == "__main__":
             "✅ JobRadar is live!\n\n"
             "Watching:\n"
             "• WordPress Jobs RSS\n"
-            "• WP Remote Work (WordPress and web development)\n"
+            "• WP Remote Work (WordPress, web development, project manager)\n"
             "• Twitter/X via SocialData (last 60 mins, rotating keyword batches)\n\n"
             "Commands:\n"
             "/pause  — stop sending alerts\n"
