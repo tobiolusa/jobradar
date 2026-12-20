@@ -214,6 +214,19 @@ def check_new_jobs():
     save_last_seen(latest_link)
 
 
+# ── WP Remote Work RSS ───────────────────────────────────────────
+def load_wprw_seen_ids():
+    """Return seen job IDs (oldest first), or None if there is no saved state."""
+    path = Path(WPRW_STATE_FILE)
+    if not path.exists():
+        return None
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return list(json.load(f)["seen_ids"])
+    except Exception:
+        return None
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
