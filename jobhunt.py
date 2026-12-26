@@ -336,6 +336,32 @@ def save_wellfound_seen_ids(seen_ids: list):
         json.dump({"seen_ids": seen_ids[-500:]}, f)
 
 
+def fetch_wellfound_jobs(url: str) -> list:
+    """Read the job listings embedded as JSON in a Wellfound role page."""
+    response = requests.get(url, headers={"User-Agent": "JobRadar/1.0"}, timeout=20)
+    response.raise_for_status()
+    match = re.search(
+        r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', response.text, re.DOTALL
+    )
+    if not match:
+        raise ValueError(f"No job data found on {url}")
+
+    data = json.loads(match.group(1))["props"]["pageProps"]["apolloState"]["data"]
+
+    # Companies point to their jobs, so use that to look up company names
+    companies = {}
+    for item in data.values():
+        if isinstance(item, dict):
+            for ref in item.get("highlightedJobListings") or []:
+                companies[ref.get("__ref")] = item.get("name")
+
+    jobs = []
+    for key, item in data.items():
+        if key.startswith("JobListingSearchResult:"):
+            jobs.append({**item, "company": companies.get(key) or "Unknown"})
+    return jobs
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
