@@ -476,13 +476,13 @@ def save_google_jobs_state(state: dict):
         json.dump({**state, "seen_ids": seen_ids}, f)
 
 
-def search_google_jobs(query: str) -> list:
+def search_google_jobs(query: str, country: dict) -> list:
     params = {
         "engine": "google_jobs",
         "q": query,
-        "location": GOOGLE_JOBS_COUNTRIES[0]["location"],
-        "hl": "en",
-        "gl": "us",
+        "location": country["location"],
+        "hl": country["hl"],
+        "gl": country["gl"],
         "api_key": SERPAPI_KEY,
     }
     # requests puts the full URL in its errors, so keep the key out of the logs
@@ -531,7 +531,7 @@ def check_google_jobs():
 
     jobs = {}
     for query in GOOGLE_JOBS_QUERIES:
-        for job in search_google_jobs(query):
+        for job in search_google_jobs(query, GOOGLE_JOBS_COUNTRIES[0]):
             if is_recent_google_job(job):
                 jobs[google_job_key(job)] = job
 
