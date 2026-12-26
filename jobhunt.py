@@ -1,5 +1,6 @@
 import time
 import json
+import re
 import threading
 from pathlib import Path
 from datetime import datetime, timezone
@@ -28,6 +29,24 @@ WPRW_FEED_URL = (
 # so these are also filtered by title
 WPRW_PM_FEED_URL = "https://wpremotework.com/remote-jobs/category/product/feed/"
 WPRW_STATE_FILE = "last_seen_wpremotework.json"
+
+# ── Wellfound config ────────────────────────────────────────────
+# Wellfound has no feed, so jobs are read from the data in these pages
+WELLFOUND_URLS = [
+    "https://wellfound.com/role/r/wordpress-developer",
+    "https://wellfound.com/role/r/shopify-developer",
+    "https://wellfound.com/role/r/web-developer",
+]
+WELLFOUND_STATE_FILE = "last_seen_wellfound.json"
+WELLFOUND_CHECK_INTERVAL = 3600     # 1 hour
+WELLFOUND_MAX_AGE_DAYS = 7
+# The pages mix in unrelated roles, so titles must match this
+WELLFOUND_TITLE_PATTERN = re.compile(
+    r"wordpress|shopify|woocommerce|\bphp\b|laravel"
+    r"|\bweb(site)? (developer|engineer|designer)"
+    r"|front[- ]?end|back[- ]?end|full[- ]?stack",
+    re.IGNORECASE,
+)
 
 # ── SocialData/Twitter config ───────────────────────────────────
 X_STATE_FILE = "last_seen_tweet.json"
@@ -64,6 +83,7 @@ CHECK_INTERVAL = 600        # 10 minutes
 TWEET_MAX_AGE_MINUTES = 60
 SEEN_TWEET_IDS: set = set()
 _batch_index = 0
+_last_wellfound_check = None
 
 # ── Pause/Resume state ───────────────────────────────────────────
 is_paused = False
