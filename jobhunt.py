@@ -837,6 +837,7 @@ if __name__ == "__main__":
             "• WP Remote Work (WordPress, web development, project manager)\n"
             "• Wellfound (WordPress, Shopify, web and software development)\n"
             f"• Google Jobs (WordPress, web and software developer){google_jobs_status}\n"
+            "• Platsbanken Sweden (WordPress, web and software developer)\n"
             "• Twitter/X via SocialData (last 60 mins, rotating keyword batches)\n\n"
             "Commands:\n"
             "/pause  — stop sending alerts\n"
@@ -878,6 +879,11 @@ if __name__ == "__main__":
             check_google_jobs()
         except Exception as e:
             print(f"Google Jobs error: {e}")
+
+        try:
+            check_platsbanken_jobs()
+        except Exception as e:
+            print(f"Platsbanken error: {e}")
 
         try:
             check_new_tweets()
