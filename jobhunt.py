@@ -452,13 +452,20 @@ def check_wellfound_jobs():
 
 # ── Google Jobs (via SerpApi) ────────────────────────────────────
 def load_google_jobs_state() -> dict:
-    """Return the last check time and seen job keys (None before the first run)."""
+    """Return the last check time, next country and seen job keys.
+
+    The seen job keys are None before the first run.
+    """
     try:
         with open(GOOGLE_JOBS_STATE_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
-        return {"last_check": data["last_check"], "seen_ids": data["seen_ids"]}
+        return {
+            "last_check": data["last_check"],
+            "next_country": data["next_country"],
+            "seen_ids": data["seen_ids"],
+        }
     except Exception:
-        return {"last_check": 0, "seen_ids": None}
+        return {"last_check": 0, "next_country": 0, "seen_ids": None}
 
 
 def save_google_jobs_state(state: dict):
