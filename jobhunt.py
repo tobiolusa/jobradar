@@ -496,6 +496,63 @@ def is_recent_google_job(job: dict) -> bool:
     return not match or int(match.group(1)) <= GOOGLE_JOBS_MAX_AGE_DAYS
 
 
+def check_google_jobs():
+    if not SERPAPI_KEY:
+        return
+
+    state = load_google_jobs_state()
+    if time.time() - state["last_check"] < GOOGLE_JOBS_CHECK_INTERVAL:
+        return
+
+    # Saved before searching so errors and restarts don't use up the quota
+    state["last_check"] = time.time()
+    save_google_jobs_state(state)
+
+    jobs = {}
+    for query in GOOGLE_JOBS_QUERIES:
+        for job in search_google_jobs(query):
+            if is_recent_google_job(job):
+                jobs[google_job_key(job)] = job
+
+    if state["seen_ids"] is None:
+        state["seen_ids"] = list(jobs)
+        save_google_jobs_state(state)
+        print("First run: Google Jobs baseline saved.")
+        return
+
+    new_jobs = {key: job for key, job in jobs.items() if key not in state["seen_ids"]}
+
+    if not new_jobs:
+        print("No new Google Jobs results.")
+        return
+
+    for key, job in new_jobs.items():
+        details = job.get("detected_extensions") or {}
+        apply_options = job.get("apply_options") or [{}]
+        link = apply_options[0].get("link") or job.get("share_link") or "Not available"
+
+        message = (
+            f"🆕 New Google Jobs Result\n\n"
+            f"Title: {job.get('title')}\n"
+            f"Company: {job.get('company_name') or 'Unknown'}\n"
+            f"Location: {job.get('location') or 'Not specified'}\n"
+            f"Remote: {'Yes' if details.get('work_from_home') else 'Not stated'}\n"
+            f"Pay: {details.get('salary') or 'Not specified'}\n"
+            f"Posted: {details.get('posted_at') or 'No date'}\n"
+            f"Link: {link}"
+        )
+
+        try:
+            send_telegram_message(message)
+        except Exception as e:
+            print(f"Failed to send '{job.get('title')}': {e}")
+            return
+
+        print(f"Sent: {job.get('title')}")
+        state["seen_ids"].append(key)
+        save_google_jobs_state(state)
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
