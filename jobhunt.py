@@ -487,6 +487,15 @@ def google_job_key(job: dict) -> str:
     return "|".join((part or "").strip().lower() for part in parts)
 
 
+def is_recent_google_job(job: dict) -> bool:
+    """Check text such as '3 days ago'. Jobs without a date are kept."""
+    posted = (job.get("detected_extensions") or {}).get("posted_at") or ""
+    if re.search(r"week|month|year", posted):
+        return False
+    match = re.search(r"(\d+)\+? days?", posted)
+    return not match or int(match.group(1)) <= GOOGLE_JOBS_MAX_AGE_DAYS
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
