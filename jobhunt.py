@@ -441,6 +441,17 @@ def check_wellfound_jobs():
         save_wellfound_seen_ids(seen_ids)
 
 
+# ── Google Jobs (via SerpApi) ────────────────────────────────────
+def load_google_jobs_state() -> dict:
+    """Return the last check time and seen job keys (None before the first run)."""
+    try:
+        with open(GOOGLE_JOBS_STATE_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return {"last_check": data["last_check"], "seen_ids": data["seen_ids"]}
+    except Exception:
+        return {"last_check": 0, "seen_ids": None}
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
