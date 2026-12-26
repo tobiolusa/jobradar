@@ -615,6 +615,22 @@ def save_platsbanken_seen_ids(seen_ids: list):
         json.dump({"seen_ids": seen_ids[-500:]}, f)
 
 
+def search_platsbanken(query: str) -> list:
+    oldest = time.time() - PLATSBANKEN_MAX_AGE_DAYS * 86400
+    params = {
+        "q": query,
+        "published-after": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(oldest)),
+        "sort": "pubdate-desc",
+        "limit": 100,
+    }
+    headers = {"User-Agent": "JobRadar/1.0", "Accept": "application/json"}
+    response = requests.get(
+        PLATSBANKEN_API_URL, params=params, headers=headers, timeout=20
+    )
+    response.raise_for_status()
+    return response.json()["hits"]
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
