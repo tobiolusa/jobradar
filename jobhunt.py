@@ -452,6 +452,14 @@ def load_google_jobs_state() -> dict:
         return {"last_check": 0, "seen_ids": None}
 
 
+def save_google_jobs_state(state: dict):
+    seen_ids = state["seen_ids"]
+    if seen_ids is not None:
+        seen_ids = seen_ids[-500:]
+    with open(GOOGLE_JOBS_STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump({"last_check": state["last_check"], "seen_ids": seen_ids}, f)
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
