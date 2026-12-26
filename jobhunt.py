@@ -567,6 +567,7 @@ if __name__ == "__main__":
             "Watching:\n"
             "• WordPress Jobs RSS\n"
             "• WP Remote Work (WordPress, web development, project manager)\n"
+            "• Wellfound (WordPress, Shopify, web development)\n"
             "• Twitter/X via SocialData (last 60 mins, rotating keyword batches)\n\n"
             "Commands:\n"
             "/pause  — stop sending alerts\n"
@@ -598,6 +599,11 @@ if __name__ == "__main__":
             check_wpremotework_jobs()
         except Exception as e:
             print(f"WP Remote Work feed error: {e}")
+
+        try:
+            check_wellfound_jobs()
+        except Exception as e:
+            print(f"Wellfound error: {e}")
 
         try:
             check_new_tweets()
