@@ -685,7 +685,10 @@ if __name__ == "__main__":
     print(f"BOT_TOKEN set: {bool(BOT_TOKEN)}")
     print(f"CHAT_ID set: {bool(CHAT_ID)}")
     print(f"SOCIALDATA_API_KEY set: {bool(SOCIALDATA_API_KEY)}")
+    print(f"SERPAPI_KEY set: {bool(SERPAPI_KEY)}")
     print(f"Keyword batches: {len(X_KEYWORD_BATCHES)} (rotating each cycle)")
+
+    google_jobs_status = "" if SERPAPI_KEY else " (off, SERPAPI_KEY not set)"
 
     try:
         send_telegram_message(
@@ -694,6 +697,7 @@ if __name__ == "__main__":
             "• WordPress Jobs RSS\n"
             "• WP Remote Work (WordPress, web development, project manager)\n"
             "• Wellfound (WordPress, Shopify, web and software development)\n"
+            f"• Google Jobs (WordPress, web and software developer){google_jobs_status}\n"
             "• Twitter/X via SocialData (last 60 mins, rotating keyword batches)\n\n"
             "Commands:\n"
             "/pause  — stop sending alerts\n"
@@ -730,6 +734,11 @@ if __name__ == "__main__":
             check_wellfound_jobs()
         except Exception as e:
             print(f"Wellfound error: {e}")
+
+        try:
+            check_google_jobs()
+        except Exception as e:
+            print(f"Google Jobs error: {e}")
 
         try:
             check_new_tweets()
