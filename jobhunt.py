@@ -600,6 +600,16 @@ def check_google_jobs():
         save_google_jobs_state(state)
 
 
+# ── Platsbanken (Sweden) ─────────────────────────────────────────
+def load_platsbanken_seen_ids():
+    """Return seen job IDs (oldest first), or None if there is no saved state."""
+    try:
+        with open(PLATSBANKEN_STATE_FILE, "r", encoding="utf-8") as f:
+            return list(json.load(f)["seen_ids"])
+    except Exception:
+        return None
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
