@@ -374,6 +374,59 @@ def get_wellfound_jobs() -> list:
     return sorted(jobs.values(), key=lambda job: job["liveStartAt"], reverse=True)
 
 
+def check_wellfound_jobs():
+    global _last_wellfound_check
+
+    now = time.monotonic()
+    if (
+        _last_wellfound_check is not None
+        and now - _last_wellfound_check < WELLFOUND_CHECK_INTERVAL
+    ):
+        return
+    _last_wellfound_check = now
+
+    jobs = get_wellfound_jobs()
+    seen_ids = load_wellfound_seen_ids()
+
+    if seen_ids is None:
+        save_wellfound_seen_ids([job["id"] for job in reversed(jobs)])
+        print("First run: Wellfound baseline saved.")
+        return
+
+    new_jobs = [job for job in jobs if job["id"] not in seen_ids]
+
+    if not new_jobs:
+        print("No new Wellfound jobs.")
+        return
+
+    for job in reversed(new_jobs):
+        posted = datetime.fromtimestamp(job["liveStartAt"], timezone.utc)
+        locations = (
+            job.get("acceptedRemoteLocationNames") or job.get("locationNames") or []
+        )
+
+        message = (
+            f"🆕 New Wellfound Job\n\n"
+            f"Title: {job['title']}\n"
+            f"Company: {job['company']}\n"
+            f"Remote: {'Yes' if job.get('remote') else 'No'}\n"
+            f"Location: {', '.join(locations) or 'Not specified'}\n"
+            f"Pay: {job.get('compensation') or 'Not specified'}\n"
+            f"Date: {posted:%d %b %Y}\n"
+            f"Link: https://wellfound.com/jobs/{job['id']}-{job['slug']}"
+        )
+
+        try:
+            send_telegram_message(message)
+        except Exception as e:
+            print(f"Failed to send '{job['title']}': {e}")
+            return
+
+        print(f"Sent: {job['title']}")
+        seen_ids.append(job["id"])
+        save_wellfound_seen_ids(seen_ids)
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
