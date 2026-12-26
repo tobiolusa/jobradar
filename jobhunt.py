@@ -331,6 +331,11 @@ def load_wellfound_seen_ids():
         return None
 
 
+def save_wellfound_seen_ids(seen_ids: list):
+    with open(WELLFOUND_STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump({"seen_ids": seen_ids[-500:]}, f)
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
