@@ -460,6 +460,27 @@ def save_google_jobs_state(state: dict):
         json.dump({"last_check": state["last_check"], "seen_ids": seen_ids}, f)
 
 
+def search_google_jobs(query: str) -> list:
+    params = {
+        "engine": "google_jobs",
+        "q": query,
+        "hl": "en",
+        "gl": "us",
+        "api_key": SERPAPI_KEY,
+    }
+    # requests puts the full URL in its errors, so keep the key out of the logs
+    try:
+        response = requests.get(
+            "https://serpapi.com/search.json", params=params, timeout=60
+        )
+    except requests.RequestException as e:
+        raise RuntimeError(f"SerpApi request failed: {type(e).__name__}") from None
+
+    if response.status_code != 200:
+        raise RuntimeError(f"SerpApi returned status {response.status_code}")
+    return response.json().get("jobs_results") or []
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
