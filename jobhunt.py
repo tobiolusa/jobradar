@@ -362,6 +362,18 @@ def fetch_wellfound_jobs(url: str) -> list:
     return jobs
 
 
+def get_wellfound_jobs() -> list:
+    """Return recent jobs with a matching title, newest first."""
+    oldest = time.time() - WELLFOUND_MAX_AGE_DAYS * 86400
+    jobs = {}
+    for url in WELLFOUND_URLS:
+        for job in fetch_wellfound_jobs(url):
+            is_recent = (job.get("liveStartAt") or 0) >= oldest
+            if is_recent and WELLFOUND_TITLE_PATTERN.search(job["title"]):
+                jobs[job["id"]] = job
+    return sorted(jobs.values(), key=lambda job: job["liveStartAt"], reverse=True)
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
