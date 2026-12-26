@@ -6,7 +6,7 @@ A lightweight Python bot that monitors job listing feeds and instantly sends new
 
 - Monitors RSS/Atom job feeds (WordPress Jobs, WP Remote Work, and more)
 - Checks Wellfound hourly for WordPress, Shopify, web and software development jobs
-- Checks Google Jobs twice a day through [SerpApi](https://serpapi.com) (set `SERPAPI_KEY` to turn it on)
+- Checks Google Jobs twice a day through [SerpApi](https://serpapi.com), rotating between the US, UK, Canada, Germany and Belgium (set `SERPAPI_KEY` to turn it on)
 - Sends instant Telegram notifications for new listings
 - Tracks state between runs — no duplicate alerts
 - Resilient to network errors and malformed feeds
