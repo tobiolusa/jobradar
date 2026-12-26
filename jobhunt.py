@@ -71,6 +71,26 @@ GOOGLE_JOBS_STATE_FILE = "last_seen_google_jobs.json"
 GOOGLE_JOBS_CHECK_INTERVAL = 12 * 3600
 GOOGLE_JOBS_MAX_AGE_DAYS = 7
 
+# ── Platsbanken config (Sweden) ─────────────────────────────────
+# Free job search from Sweden's public employment service, no key needed
+PLATSBANKEN_API_URL = "https://jobsearch.api.jobtechdev.se/search"
+PLATSBANKEN_QUERIES = [
+    "wordpress developer",
+    "web developer",
+    "software developer",
+]
+PLATSBANKEN_STATE_FILE = "last_seen_platsbanken.json"
+PLATSBANKEN_CHECK_INTERVAL = 3600   # 1 hour
+PLATSBANKEN_MAX_AGE_DAYS = 7
+# The search also returns loosely related jobs, so titles must match this
+PLATSBANKEN_TITLE_PATTERN = re.compile(
+    r"wordpress|shopify|woocommerce|\bphp\b|laravel"
+    r"|\bweb(site)? (developer|engineer|designer)|\bwebb?utvecklare"
+    r"|\bsoftware (developer|engineer)|mjukvaruutvecklare"
+    r"|front[- ]?end|back[- ]?end|full[- ]?stack",
+    re.IGNORECASE,
+)
+
 # ── SocialData/Twitter config ───────────────────────────────────
 X_STATE_FILE = "last_seen_tweet.json"
 
@@ -107,6 +127,7 @@ TWEET_MAX_AGE_MINUTES = 60
 SEEN_TWEET_IDS: set = set()
 _batch_index = 0
 _last_wellfound_check = None
+_last_platsbanken_check = None
 
 # ── Pause/Resume state ───────────────────────────────────────────
 is_paused = False
