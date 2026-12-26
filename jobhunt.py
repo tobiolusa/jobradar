@@ -641,6 +641,57 @@ def get_platsbanken_jobs() -> list:
     return sorted(jobs.values(), key=lambda job: job["publication_date"], reverse=True)
 
 
+def check_platsbanken_jobs():
+    global _last_platsbanken_check
+
+    now = time.monotonic()
+    if (
+        _last_platsbanken_check is not None
+        and now - _last_platsbanken_check < PLATSBANKEN_CHECK_INTERVAL
+    ):
+        return
+    _last_platsbanken_check = now
+
+    jobs = get_platsbanken_jobs()
+    seen_ids = load_platsbanken_seen_ids()
+
+    if seen_ids is None:
+        save_platsbanken_seen_ids([job["id"] for job in reversed(jobs)])
+        print("First run: Platsbanken baseline saved.")
+        return
+
+    new_jobs = [job for job in jobs if job["id"] not in seen_ids]
+
+    if not new_jobs:
+        print("No new Platsbanken jobs.")
+        return
+
+    for job in reversed(new_jobs):
+        employer = (job.get("employer") or {}).get("name") or "Unknown"
+        city = (job.get("workplace_address") or {}).get("municipality")
+        deadline = (job.get("application_deadline") or "")[:10] or "Not specified"
+
+        message = (
+            f"🆕 New Job in Sweden (Platsbanken)\n\n"
+            f"Title: {job['headline']}\n"
+            f"Company: {employer}\n"
+            f"Location: {city or 'Not specified'}\n"
+            f"Date: {job['publication_date'][:10]}\n"
+            f"Apply by: {deadline}\n"
+            f"Link: {job['webpage_url']}"
+        )
+
+        try:
+            send_telegram_message(message)
+        except Exception as e:
+            print(f"Failed to send '{job['headline']}': {e}")
+            return
+
+        print(f"Sent: {job['headline']}")
+        seen_ids.append(job["id"])
+        save_platsbanken_seen_ids(seen_ids)
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
