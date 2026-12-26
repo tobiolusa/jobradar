@@ -505,11 +505,15 @@ def google_job_key(job: dict) -> str:
 
 
 def is_recent_google_job(job: dict) -> bool:
-    """Check text such as '3 days ago'. Jobs without a date are kept."""
+    """Check text such as '3 days ago', in English, German or Dutch.
+
+    Jobs without a date are kept.
+    """
     posted = (job.get("detected_extensions") or {}).get("posted_at") or ""
-    if re.search(r"week|month|year", posted):
+    posted = posted.lower()
+    if re.search(r"week|month|year|woche|monat|jahr|weken|maand|jaar", posted):
         return False
-    match = re.search(r"(\d+)\+? days?", posted)
+    match = re.search(r"(\d+)\+? (?:day|tag|dag)", posted)
     return not match or int(match.group(1)) <= GOOGLE_JOBS_MAX_AGE_DAYS
 
 
