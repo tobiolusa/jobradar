@@ -57,8 +57,15 @@ GOOGLE_JOBS_QUERIES = [
     "web developer",
     "software developer",
 ]
-# Without a location, SerpApi searches from a random place each time
-GOOGLE_JOBS_LOCATION = "United States"
+# One country is searched per check, in this order. Germany and Belgium return
+# nothing in English, and Google Jobs does not support Sweden.
+GOOGLE_JOBS_COUNTRIES = [
+    {"location": "United States", "gl": "us", "hl": "en"},
+    {"location": "United Kingdom", "gl": "uk", "hl": "en"},
+    {"location": "Canada", "gl": "ca", "hl": "en"},
+    {"location": "Germany", "gl": "de", "hl": "de"},
+    {"location": "Belgium", "gl": "be", "hl": "nl"},
+]
 GOOGLE_JOBS_STATE_FILE = "last_seen_google_jobs.json"
 # 3 searches every 12 hours is at most 186 a month; SerpApi's free plan has 250
 GOOGLE_JOBS_CHECK_INTERVAL = 12 * 3600
@@ -466,7 +473,7 @@ def search_google_jobs(query: str) -> list:
     params = {
         "engine": "google_jobs",
         "q": query,
-        "location": GOOGLE_JOBS_LOCATION,
+        "location": GOOGLE_JOBS_COUNTRIES[0]["location"],
         "hl": "en",
         "gl": "us",
         "api_key": SERPAPI_KEY,
