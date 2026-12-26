@@ -13,6 +13,7 @@ import feedparser
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 CHAT_ID = os.environ.get("CHAT_ID", "")
 SOCIALDATA_API_KEY = os.environ.get("SOCIALDATA_API_KEY", "")
+SERPAPI_KEY = os.environ.get("SERPAPI_KEY", "")
 
 # ── WordPress RSS config ────────────────────────────────────────
 FEED_URL = "https://jobs.wordpress.net/feed/"
@@ -49,6 +50,17 @@ WELLFOUND_TITLE_PATTERN = re.compile(
     r"|front[- ]?end|back[- ]?end|full[- ]?stack",
     re.IGNORECASE,
 )
+
+# ── Google Jobs config (via SerpApi) ────────────────────────────
+GOOGLE_JOBS_QUERIES = [
+    "wordpress developer",
+    "web developer",
+    "software developer",
+]
+GOOGLE_JOBS_STATE_FILE = "last_seen_google_jobs.json"
+# 3 searches every 12 hours is at most 186 a month; SerpApi's free plan has 250
+GOOGLE_JOBS_CHECK_INTERVAL = 12 * 3600
+GOOGLE_JOBS_MAX_AGE_DAYS = 7
 
 # ── SocialData/Twitter config ───────────────────────────────────
 X_STATE_FILE = "last_seen_tweet.json"
