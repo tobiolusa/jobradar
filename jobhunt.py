@@ -473,7 +473,7 @@ def save_google_jobs_state(state: dict):
     if seen_ids is not None:
         seen_ids = seen_ids[-500:]
     with open(GOOGLE_JOBS_STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump({"last_check": state["last_check"], "seen_ids": seen_ids}, f)
+        json.dump({**state, "seen_ids": seen_ids}, f)
 
 
 def search_google_jobs(query: str) -> list:
