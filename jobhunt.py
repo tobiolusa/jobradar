@@ -36,6 +36,7 @@ WELLFOUND_URLS = [
     "https://wellfound.com/role/r/wordpress-developer",
     "https://wellfound.com/role/r/shopify-developer",
     "https://wellfound.com/role/r/web-developer",
+    "https://wellfound.com/role/r/software-developer",
 ]
 WELLFOUND_STATE_FILE = "last_seen_wellfound.json"
 WELLFOUND_CHECK_INTERVAL = 3600     # 1 hour
@@ -44,6 +45,7 @@ WELLFOUND_MAX_AGE_DAYS = 7
 WELLFOUND_TITLE_PATTERN = re.compile(
     r"wordpress|shopify|woocommerce|\bphp\b|laravel"
     r"|\bweb(site)? (developer|engineer|designer)"
+    r"|\bsoftware (developer|engineer)"
     r"|front[- ]?end|back[- ]?end|full[- ]?stack",
     re.IGNORECASE,
 )
@@ -567,7 +569,7 @@ if __name__ == "__main__":
             "Watching:\n"
             "• WordPress Jobs RSS\n"
             "• WP Remote Work (WordPress, web development, project manager)\n"
-            "• Wellfound (WordPress, Shopify, web development)\n"
+            "• Wellfound (WordPress, Shopify, web and software development)\n"
             "• Twitter/X via SocialData (last 60 mins, rotating keyword batches)\n\n"
             "Commands:\n"
             "/pause  — stop sending alerts\n"
