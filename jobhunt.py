@@ -525,13 +525,17 @@ def check_google_jobs():
     if time.time() - state["last_check"] < GOOGLE_JOBS_CHECK_INTERVAL:
         return
 
+    index = state["next_country"] % len(GOOGLE_JOBS_COUNTRIES)
+    country = GOOGLE_JOBS_COUNTRIES[index]
+
     # Saved before searching so errors and restarts don't use up the quota
     state["last_check"] = time.time()
+    state["next_country"] = index + 1
     save_google_jobs_state(state)
 
     jobs = {}
     for query in GOOGLE_JOBS_QUERIES:
-        for job in search_google_jobs(query, GOOGLE_JOBS_COUNTRIES[0]):
+        for job in search_google_jobs(query, country):
             if is_recent_google_job(job):
                 jobs[google_job_key(job)] = job
 
@@ -544,7 +548,7 @@ def check_google_jobs():
     new_jobs = {key: job for key, job in jobs.items() if key not in state["seen_ids"]}
 
     if not new_jobs:
-        print("No new Google Jobs results.")
+        print(f"No new Google Jobs results ({country['location']}).")
         return
 
     for key, job in new_jobs.items():
@@ -556,6 +560,7 @@ def check_google_jobs():
             f"🆕 New Google Jobs Result\n\n"
             f"Title: {job.get('title')}\n"
             f"Company: {job.get('company_name') or 'Unknown'}\n"
+            f"Country searched: {country['location']}\n"
             f"Location: {job.get('location') or 'Not specified'}\n"
             f"Remote: {'Yes' if details.get('work_from_home') else 'Not stated'}\n"
             f"Pay: {details.get('salary') or 'Not specified'}\n"
