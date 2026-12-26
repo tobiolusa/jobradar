@@ -631,6 +631,16 @@ def search_platsbanken(query: str) -> list:
     return response.json()["hits"]
 
 
+def get_platsbanken_jobs() -> list:
+    """Return recent jobs with a matching title, newest first."""
+    jobs = {}
+    for query in PLATSBANKEN_QUERIES:
+        for job in search_platsbanken(query):
+            if PLATSBANKEN_TITLE_PATTERN.search(job["headline"]):
+                jobs[job["id"]] = job
+    return sorted(jobs.values(), key=lambda job: job["publication_date"], reverse=True)
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
