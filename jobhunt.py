@@ -481,6 +481,12 @@ def search_google_jobs(query: str) -> list:
     return response.json().get("jobs_results") or []
 
 
+def google_job_key(job: dict) -> str:
+    """Identify a job by its details, since Google's job_id can change."""
+    parts = [job.get("title"), job.get("company_name"), job.get("location")]
+    return "|".join((part or "").strip().lower() for part in parts)
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
