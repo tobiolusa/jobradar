@@ -98,9 +98,9 @@ JOBSPIPE_TITLES = ["wordpress engineer", "wordpress developer"]
 JOBSPIPE_COUNTRIES = ["US", "GB", "BE", "SE", "CA", "DE"]
 JOBSPIPE_STATE_FILE = "last_seen_jobspipe.json"
 # Each new job costs 1 credit and the free plan has 1,000 in total, so
-# 5 jobs every 12 hours makes them last at least 100 days
-JOBSPIPE_CHECK_INTERVAL = 12 * 3600
-JOBSPIPE_MAX_JOBS = 5
+# 10 jobs every 15 hours makes them last at least 60 days
+JOBSPIPE_CHECK_INTERVAL = 15 * 3600
+JOBSPIPE_MAX_JOBS = 10
 JOBSPIPE_MAX_AGE_DAYS = 7
 
 # ── SocialData/Twitter config ───────────────────────────────────
