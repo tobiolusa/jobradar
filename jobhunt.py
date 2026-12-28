@@ -180,10 +180,15 @@ def send_to_chat(chat_id: str, text: str):
 
 
 def send_telegram_message(text: str):
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    payload = {"chat_id": CHAT_ID, "text": text}
-    response = requests.post(url, data=payload, timeout=20)
-    response.raise_for_status()
+    """Send to the private chat, and to the group if one is set."""
+    send_to_chat(CHAT_ID, text)
+
+    if GROUP_CHAT_ID and GROUP_CHAT_ID != CHAT_ID:
+        # Not raised, or the retry would send the private chat a duplicate
+        try:
+            send_to_chat(GROUP_CHAT_ID, text)
+        except Exception as e:
+            print(f"Failed to send to group: {e}")
 
 
 def get_telegram_updates(offset=None):
