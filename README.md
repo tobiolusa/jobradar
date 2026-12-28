@@ -10,6 +10,7 @@ A lightweight Python bot that monitors job listing feeds and instantly sends new
 - Checks Platsbanken, the Swedish public job service, hourly for WordPress, web and software developer jobs
 - Checks [JobsPipe](https://jobspipe.dev) every 15 hours for WordPress engineer and developer jobs (set `JOBSPIPE_API_KEY` to turn it on)
 - Sends instant Telegram notifications for new listings
+- Can also send every alert to a Telegram group (set `GROUP_CHAT_ID`)
 - Tracks state between runs — no duplicate alerts
 - Resilient to network errors and malformed feeds
 - Easy to extend with new job sources
