@@ -14,6 +14,7 @@ BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 CHAT_ID = os.environ.get("CHAT_ID", "")
 SOCIALDATA_API_KEY = os.environ.get("SOCIALDATA_API_KEY", "")
 SERPAPI_KEY = os.environ.get("SERPAPI_KEY", "")
+JOBSPIPE_API_KEY = os.environ.get("JOBSPIPE_API_KEY", "")
 
 # ── WordPress RSS config ────────────────────────────────────────
 FEED_URL = "https://jobs.wordpress.net/feed/"
@@ -90,6 +91,17 @@ PLATSBANKEN_TITLE_PATTERN = re.compile(
     r"|front[- ]?end|back[- ]?end|full[- ]?stack",
     re.IGNORECASE,
 )
+
+# ── JobsPipe config ─────────────────────────────────────────────
+JOBSPIPE_API_URL = "https://api.jobspipe.dev/v1/jobs/search"
+JOBSPIPE_TITLES = ["wordpress engineer", "wordpress developer"]
+JOBSPIPE_COUNTRIES = ["US", "GB", "BE", "SE", "CA", "DE"]
+JOBSPIPE_STATE_FILE = "last_seen_jobspipe.json"
+# Each new job costs 1 credit and the free plan has 1,000 in total, so
+# 5 jobs every 12 hours makes them last at least 100 days
+JOBSPIPE_CHECK_INTERVAL = 12 * 3600
+JOBSPIPE_MAX_JOBS = 5
+JOBSPIPE_MAX_AGE_DAYS = 7
 
 # ── SocialData/Twitter config ───────────────────────────────────
 X_STATE_FILE = "last_seen_tweet.json"
