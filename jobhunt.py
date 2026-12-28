@@ -715,6 +715,11 @@ def load_jobspipe_state() -> dict:
         return {"last_check": 0, "seen_ids": []}
 
 
+def save_jobspipe_state(state: dict):
+    with open(JOBSPIPE_STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump({**state, "seen_ids": state["seen_ids"][-500:]}, f)
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
