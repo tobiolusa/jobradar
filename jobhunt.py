@@ -720,6 +720,29 @@ def save_jobspipe_state(state: dict):
         json.dump({**state, "seen_ids": state["seen_ids"][-500:]}, f)
 
 
+def search_jobspipe() -> list:
+    """Return the newest matching jobs, newest first."""
+    filters = {
+        "job_title_or": JOBSPIPE_TITLES,
+        "job_country_code_or": JOBSPIPE_COUNTRIES,
+        "posted_at_max_age_days": JOBSPIPE_MAX_AGE_DAYS,
+        "limit": JOBSPIPE_MAX_JOBS,
+    }
+    headers = {"Authorization": f"Bearer {JOBSPIPE_API_KEY}"}
+    response = requests.post(
+        JOBSPIPE_API_URL, json=filters, headers=headers, timeout=30
+    )
+
+    if response.status_code == 402:
+        raise RuntimeError("JobsPipe credits have run out")
+    response.raise_for_status()
+
+    data = response.json()
+    remaining = (data.get("metadata") or {}).get("credits_remaining", "unknown")
+    print(f"JobsPipe credits remaining: {remaining}")
+    return data["data"]
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
