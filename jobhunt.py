@@ -148,6 +148,37 @@ _last_update_id = None      # tracks Telegram updates so we don't re-process old
 
 
 # ── Telegram ────────────────────────────────────────────────────
+def send_to_chat(chat_id: str, text: str):
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+    payload = {"chat_id": chat_id, "text": text}
+
+    # Errors from requests include the URL, which would put the token in the logs
+    for attempt in range(3):
+        try:
+            response = requests.post(url, data=payload, timeout=20)
+        except requests.RequestException as e:
+            raise RuntimeError(f"Telegram request failed: {type(e).__name__}") from None
+
+        if response.status_code == 200:
+            return
+
+        try:
+            error = response.json()
+        except ValueError:
+            error = {}
+        details = error.get("parameters") or {}
+
+        # Telegram limits how fast a bot can post, especially in groups
+        if response.status_code == 429 and attempt < 2:
+            time.sleep(min(details.get("retry_after", 5), 60) + 1)
+            continue
+
+        reason = error.get("description") or f"status {response.status_code}"
+        if "migrate_to_chat_id" in details:
+            reason += f" (new chat ID: {details['migrate_to_chat_id']})"
+        raise RuntimeError(f"Telegram error: {reason}")
+
+
 def send_telegram_message(text: str):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     payload = {"chat_id": CHAT_ID, "text": text}
