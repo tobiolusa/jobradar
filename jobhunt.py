@@ -224,27 +224,30 @@ def process_telegram_commands():
 
         if text == "/pause":
             if is_paused:
-                send_telegram_message("⏸ JobRadar is already paused.")
+                send_to_chat(CHAT_ID, "⏸ JobRadar is already paused.")
             else:
                 is_paused = True
-                send_telegram_message(
+                send_to_chat(
+                    CHAT_ID,
                     "⏸ JobRadar paused.\n\nSend /resume to start again."
                 )
                 print("Bot paused via Telegram command.")
 
         elif text == "/resume":
             if not is_paused:
-                send_telegram_message("▶️ JobRadar is already running.")
+                send_to_chat(CHAT_ID, "▶️ JobRadar is already running.")
             else:
                 is_paused = False
-                send_telegram_message(
+                send_to_chat(
+                    CHAT_ID,
                     "▶️ JobRadar resumed!\n\nWatching for new jobs and leads."
                 )
                 print("Bot resumed via Telegram command.")
 
         elif text == "/status":
             state = "⏸ PAUSED" if is_paused else "▶️ RUNNING"
-            send_telegram_message(
+            send_to_chat(
+                CHAT_ID,
                 f"JobRadar status: {state}\n\n"
                 f"Commands:\n"
                 f"/pause  — stop sending alerts\n"
