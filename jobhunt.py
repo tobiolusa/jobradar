@@ -925,9 +925,11 @@ if __name__ == "__main__":
     print(f"CHAT_ID set: {bool(CHAT_ID)}")
     print(f"SOCIALDATA_API_KEY set: {bool(SOCIALDATA_API_KEY)}")
     print(f"SERPAPI_KEY set: {bool(SERPAPI_KEY)}")
+    print(f"JOBSPIPE_API_KEY set: {bool(JOBSPIPE_API_KEY)}")
     print(f"Keyword batches: {len(X_KEYWORD_BATCHES)} (rotating each cycle)")
 
     google_jobs_status = "" if SERPAPI_KEY else " (off, SERPAPI_KEY not set)"
+    jobspipe_status = "" if JOBSPIPE_API_KEY else " (off, JOBSPIPE_API_KEY not set)"
 
     try:
         send_telegram_message(
@@ -938,6 +940,7 @@ if __name__ == "__main__":
             "• Wellfound (WordPress, Shopify, web and software development)\n"
             f"• Google Jobs (WordPress, web and software developer){google_jobs_status}\n"
             "• Platsbanken Sweden (WordPress, web and software developer)\n"
+            f"• JobsPipe (WordPress engineer and developer){jobspipe_status}\n"
             "• Twitter/X via SocialData (last 60 mins, rotating keyword batches)\n\n"
             "Commands:\n"
             "/pause  — stop sending alerts\n"
@@ -984,6 +987,11 @@ if __name__ == "__main__":
             check_platsbanken_jobs()
         except Exception as e:
             print(f"Platsbanken error: {e}")
+
+        try:
+            check_jobspipe_jobs()
+        except Exception as e:
+            print(f"JobsPipe error: {e}")
 
         try:
             check_new_tweets()
