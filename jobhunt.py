@@ -963,6 +963,7 @@ if __name__ == "__main__":
     print("JobRadar starting...")
     print(f"BOT_TOKEN set: {bool(BOT_TOKEN)}")
     print(f"CHAT_ID set: {bool(CHAT_ID)}")
+    print(f"GROUP_CHAT_ID set: {bool(GROUP_CHAT_ID)}")
     print(f"SOCIALDATA_API_KEY set: {bool(SOCIALDATA_API_KEY)}")
     print(f"SERPAPI_KEY set: {bool(SERPAPI_KEY)}")
     print(f"JOBSPIPE_API_KEY set: {bool(JOBSPIPE_API_KEY)}")
