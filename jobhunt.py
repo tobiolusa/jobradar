@@ -704,6 +704,17 @@ def check_platsbanken_jobs():
         save_platsbanken_seen_ids(seen_ids)
 
 
+# ── JobsPipe ─────────────────────────────────────────────────────
+def load_jobspipe_state() -> dict:
+    """Return the last check time and seen job IDs."""
+    try:
+        with open(JOBSPIPE_STATE_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return {"last_check": data["last_check"], "seen_ids": data["seen_ids"]}
+    except Exception:
+        return {"last_check": 0, "seen_ids": []}
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
