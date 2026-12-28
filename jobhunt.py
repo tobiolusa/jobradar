@@ -12,6 +12,7 @@ import feedparser
 # ── Credentials ────────────────────────────────────────────────
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 CHAT_ID = os.environ.get("CHAT_ID", "")
+GROUP_CHAT_ID = os.environ.get("GROUP_CHAT_ID", "")     # optional
 SOCIALDATA_API_KEY = os.environ.get("SOCIALDATA_API_KEY", "")
 SERPAPI_KEY = os.environ.get("SERPAPI_KEY", "")
 JOBSPIPE_API_KEY = os.environ.get("JOBSPIPE_API_KEY", "")
