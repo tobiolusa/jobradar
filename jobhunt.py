@@ -743,6 +743,55 @@ def search_jobspipe() -> list:
     return data["data"]
 
 
+def check_jobspipe_jobs():
+    if not JOBSPIPE_API_KEY:
+        return
+
+    state = load_jobspipe_state()
+    if time.time() - state["last_check"] < JOBSPIPE_CHECK_INTERVAL:
+        return
+
+    # Saved before searching so errors and restarts don't use up credits
+    state["last_check"] = time.time()
+    save_jobspipe_state(state)
+
+    # The first run sends its jobs too, since they have already cost credits
+    new_jobs = [
+        job for job in search_jobspipe() if str(job["id"]) not in state["seen_ids"]
+    ]
+
+    if not new_jobs:
+        print("No new JobsPipe jobs.")
+        return
+
+    for job in reversed(new_jobs):
+        location = job.get("location") or job.get("country") or "Not specified"
+        arrangement = job.get("work_arrangement") or (
+            "remote" if job.get("remote") else "not stated"
+        )
+
+        message = (
+            f"🆕 New JobsPipe Job\n\n"
+            f"Title: {job['job_title']}\n"
+            f"Company: {job.get('company') or 'Unknown'}\n"
+            f"Location: {location}\n"
+            f"Work type: {arrangement.capitalize()}\n"
+            f"Pay: {job.get('salary_string') or 'Not specified'}\n"
+            f"Date: {(job.get('date_posted') or '')[:10] or 'No date'}\n"
+            f"Link: {job.get('url') or job.get('source_url') or 'Not available'}"
+        )
+
+        try:
+            send_telegram_message(message)
+        except Exception as e:
+            print(f"Failed to send '{job['job_title']}': {e}")
+            return
+
+        print(f"Sent: {job['job_title']}")
+        state["seen_ids"].append(str(job["id"]))
+        save_jobspipe_state(state)
+
+
 # ── SocialData Twitter Search ────────────────────────────────────
 def load_seen_ids():
     path = Path(X_STATE_FILE)
