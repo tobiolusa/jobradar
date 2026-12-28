@@ -8,7 +8,7 @@ A lightweight Python bot that monitors job listing feeds and instantly sends new
 - Checks Wellfound hourly for WordPress, Shopify, web and software development jobs
 - Checks Google Jobs twice a day through [SerpApi](https://serpapi.com), rotating between the US, UK, Canada, Germany and Belgium (set `SERPAPI_KEY` to turn it on)
 - Checks Platsbanken, the Swedish public job service, hourly for WordPress, web and software developer jobs
-- Checks [JobsPipe](https://jobspipe.dev) twice a day for WordPress engineer and developer jobs (set `JOBSPIPE_API_KEY` to turn it on)
+- Checks [JobsPipe](https://jobspipe.dev) every 15 hours for WordPress engineer and developer jobs (set `JOBSPIPE_API_KEY` to turn it on)
 - Sends instant Telegram notifications for new listings
 - Tracks state between runs — no duplicate alerts
 - Resilient to network errors and malformed feeds
